@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">{{ _('history_title') }}</h1>
+<ul class="nav nav-pills mb-3 flex-nowrap overflow-auto" role="tablist">
+  {% for id, key in [('t1','m1'),('t2','m2'),('t3','m3'),('t4','tab_chat'),('t5','m5')] %}
+  <li class="nav-item"><button class="nav-link {{ 'active' if loop.first }} text-nowrap" data-bs-toggle="pill" data-bs-target="#{{ id }}">{{ _(key) }}</button></li>{% endfor %}
+</ul>
+<div class="tab-content panel">
+  <div class="tab-pane fade show active table-responsive" id="t1">
+    {% if diseases %}<table class="table table-sm"><thead><tr><th>{{ _('date') }}</th><th>{{ _('crop') }}</th><th>{{ _('possible_disease') }}</th><th>{{ _('confidence') }}</th></tr></thead>
+    {% for d in diseases %}<tr><td>{{ d.created_at|dt }}</td><td>{{ _('crop_'+d.crop_name) if d.crop_name else '-' }}</td><td>{{ names(d.predicted_label) }}{% if d.is_demo %} <span class="badge badge-demo">{{ _('demo_badge') }}</span>{% endif %}</td><td>{{ d.confidence }}%</td></tr>{% endfor %}</table>
+    {% else %}<p class="text-muted mb-0">{{ _('no_data') }}</p>{% endif %}</div>
+  <div class="tab-pane fade table-responsive" id="t2">
+    {% if prices %}<table class="table table-sm"><thead><tr><th>{{ _('date') }}</th><th>{{ _('crop') }}</th><th>{{ _('market') }}</th><th>{{ _('trend') }}</th><th>{{ _('change_pct') }}</th><th>{{ _('data_source') }}</th></tr></thead>
+    {% for p in prices %}<tr><td>{{ p.created_at|dt }}</td><td>{{ _('crop_'+p.crop) }}</td><td>{{ _('market_'+p.market) }}</td><td>{{ _('trend_'+p.trend) }}</td><td>{{ '%+.1f'|format(p.change_pct) }}%</td><td>{% if p.is_sample_data %}<span class="badge badge-sample">{{ _('sample_badge') }}</span>{% else %}—{% endif %}</td></tr>{% endfor %}</table>
+    {% else %}<p class="text-muted mb-0">{{ _('no_data') }}</p>{% endif %}</div>
+  <div class="tab-pane fade table-responsive" id="t3">
+    {% if demands %}<table class="table table-sm"><thead><tr><th>{{ _('date') }}</th><th>{{ _('crop') }}</th><th>{{ _('season') }}</th><th>{{ _('location') }}</th><th>{{ _('demand_level') }}</th><th>{{ _('suggested_production') }}</th></tr></thead>
+    {% for d in demands %}<tr><td>{{ d.created_at|dt }}</td><td>{{ _('crop_'+d.crop) }}</td><td>{{ _('season_'+d.season) }}</td><td>{{ d.location }}</td><td>{{ _('level_'+d.demand_level) }}</td><td>{{ '%.0f'|format(d.suggested_production_kg) }} {{ _('kg') }}</td></tr>{% endfor %}</table>
+    {% else %}<p class="text-muted mb-0">{{ _('no_data') }}</p>{% endif %}</div>
+  <div class="tab-pane fade" id="t4">
+    {% for c in chats %}<div class="mb-3"><div class="small text-muted">{{ c.created_at|dt }}</div><div><strong>{{ _('question') }}:</strong> {{ c.user_message }}</div><div style="white-space:pre-wrap"><strong>{{ _('answer') }}:</strong> {{ c.bot_reply }}</div></div>
+    {% else %}<p class="text-muted mb-0">{{ _('no_data') }}</p>{% endfor %}</div>
+  <div class="tab-pane fade table-responsive" id="t5">
+    {% if profits %}<table class="table table-sm"><thead><tr><th>{{ _('date') }}</th><th>{{ _('crop') }}</th><th>{{ _('total_investment') }}</th><th>{{ _('expected_revenue') }}</th><th>{{ _('net_profit') }}</th><th>{{ _('profit_pct') }}</th></tr></thead>
+    {% for p in profits %}<tr><td>{{ p.created_at|dt }}</td><td>{{ _('crop_'+p.crop) }}</td><td>{{ p.total_investment|money }}</td><td>{{ p.revenue|money }}</td><td class="{{ 'up' if p.net_profit>=0 else 'down' }}">{{ p.net_profit|money }}</td><td>{{ p.profit_pct }}%</td></tr>{% endfor %}</table>
+    {% else %}<p class="text-muted mb-0">{{ _('no_data') }}</p>{% endif %}</div>
+</div>
+{% endblock %}

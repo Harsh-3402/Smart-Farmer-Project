@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">{{ _('admin_title') }}</h1>
+<div class="row g-3 mb-4">
+  {% for key, label in [('farmers','total_farmers'),('diseases','total_detections'),('predictions','total_predictions'),('chats','total_chats'),('profits','total_profit')] %}
+  <div class="col-6 col-md"><div class="panel"><div class="text-muted small">{{ _(label) }}</div><div class="stat">{{ stats[key] }}</div></div></div>{% endfor %}
+</div>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="panel"><h2>{{ _('farmers_list') }}</h2>
+    <div class="table-responsive"><table class="table table-sm align-middle">
+      <thead><tr><th>{{ _('full_name') }}</th><th>{{ _('email') }}</th><th>{{ _('district') }}</th><th>{{ _('joined') }}</th><th></th></tr></thead>
+      {% for f in farmers %}<tr><td>{{ f.full_name }}{% if f.role=='admin' %} <span class="badge bg-secondary">admin</span>{% endif %}</td><td>{{ f.email }}</td><td>{{ f.district or '-' }}</td><td>{{ f.created_at|dt }}</td>
+      <td>{% if f.role=='farmer' %}<form method="post" action="{{ url_for('admin_delete', fid=f.id) }}" onsubmit="return confirm(T.confirm_delete)">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">{{ _('delete') }}</button></form>{% endif %}</td></tr>{% endfor %}
+    </table></div></div></div>
+  <div class="col-lg-5"><div class="panel"><h2>{{ _('recent_activity') }}</h2>
+    {% if activity %}<table class="table table-sm mb-0">{% for a in activity %}<tr><td>{{ a.created_at|dt }}</td><td>{{ a.full_name }}</td><td>{{ _('act_'+a.module) }}</td></tr>{% endfor %}</table>
+    {% else %}<p class="text-muted mb-0">{{ _('no_data') }}</p>{% endif %}</div></div>
+</div>
+{% endblock %}

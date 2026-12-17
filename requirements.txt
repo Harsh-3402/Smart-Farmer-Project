@@ -1,0 +1,13 @@
+Flask==3.0.3
+mysql-connector-python==8.4.0
+Werkzeug==3.0.3
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4
+Pillow>=10.0
+python-dotenv>=1.0
+gunicorn
+
+# Optional
+# tensorflow>=2.15
+# anthropic>=0.40

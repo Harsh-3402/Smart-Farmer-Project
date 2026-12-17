@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 mb-1">{{ _('welcome') }}, {{ user.full_name }}</h1>
+  <p class="text-muted mb-0">{{ _('welcome_sub') }}</p>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <h2 class="mb-3">{{ _('five_modules') }}</h2>
+      <div class="module-list">
+        {% for m in modules %}
+        <a class="module-item" href="{{ url_for(m.endpoint) }}"><i class="bi {{ m.icon }}"></i><span>{{ loop.index }}. {{ _(m.key) }}</span></a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <h2 class="mb-3">{{ _('quick_access') }}</h2>
+      <div class="row g-3">
+        {% for m in modules %}
+        <div class="col-sm-6"><a class="quick-card" href="{{ url_for(m.endpoint) }}">
+          <div class="ico"><i class="bi {{ m.icon }}"></i></div>
+          <strong>{{ _(m.key) }}</strong><p class="mt-1">{{ _(m.desc) }}</p></a></div>
+        {% endfor %}
+        <div class="col-sm-6"><a class="quick-card" href="{{ url_for('profile') }}">
+          <div class="ico"><i class="bi bi-person"></i></div><strong>{{ _('farmer_profile') }}</strong>
+          <p class="mt-1">{{ user.village or '-' }}, {{ user.district or '-' }}</p></a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6"><div class="panel h-100">
+    <h2>{{ _('recent_disease') }}</h2>
+    {% if diseases %}
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+      {% for d in diseases %}<tr><td>{{ d.created_at|dt }}</td><td>{{ d.predicted_label.replace('___',' – ').replace('_',' ') }}</td>
+      <td>{{ d.confidence }}%{% if d.is_demo %} <span class="badge badge-demo">{{ _('demo_badge') }}</span>{% endif %}</td></tr>{% endfor %}
+    </table></div>
+    {% else %}<p class="text-muted mb-0">{{ _('no_data') }}</p>{% endif %}
+  </div></div>
+
+  <div class="col-lg-6"><div class="panel h-100">
+    <div class="d-flex justify-content-between"><h2>{{ _('market_prices_title') }} – {{ _('market_'+default_market) }}</h2>
+      {% if prices and prices[0].is_sample %}<span class="badge badge-sample align-self-start">{{ _('sample_badge') }}</span>{% endif %}</div>
+    {% if prices %}
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+      <thead><tr><th>{{ _('crop') }}</th><th>{{ _('price_per_kg') }}</th><th>{{ _('change') }}</th></tr></thead>
+      {% for p in prices %}{% set diff = (p.price_per_kg - p.prev_price) if p.prev_price else 0 %}
+      <tr><td>{{ _('crop_'+p.crop) }}</td><td>{{ '%.2f'|format(p.price_per_kg) }}</td>
+      <td class="{{ 'up' if diff>0 else 'down' if diff<0 }}">{{ '%+.2f'|format(diff) }}</td></tr>{% endfor %}
+    </table></div>
+    {% if prices[0].is_sample %}<p class="small text-muted mt-2 mb-0">{{ _('sample_notice') }}</p>{% endif %}
+    {% else %}<p class="text-muted mb-0">{{ _('no_data') }}</p>{% endif %}
+  </div></div>
+
+  <div class="col-lg-6"><div class="panel h-100">
+    <h2>{{ _('demand_results') }}</h2>
+    {% if demands %}
+    <div class="table-responsive"><table class="table table-sm mb-0">
+      {% for d in demands %}<tr><td>{{ d.created_at|dt }}</td><td>{{ _('crop_'+d.crop) }}</td>
+      <td>{{ _('level_'+d.demand_level) }}</td><td>{{ '%.0f'|format(d.predicted_demand_kg) }} {{ _('kg') }}</td></tr>{% endfor %}
+    </table></div>
+    {% else %}<p class="text-muted mb-0">{{ _('no_data') }}</p>{% endif %}
+  </div></div>
+
+  <div class="col-lg-6"><div class="panel h-100">
+    <h2>{{ _('profit_history') }}</h2>
+    {% if profits %}
+    <div class="table-responsive"><table class="table table-sm mb-0">
+      {% for p in profits %}<tr><td>{{ p.created_at|dt }}</td><td>{{ _('crop_'+p.crop) }}</td>
+      <td class="{{ 'up' if p.net_profit>=0 else 'down' }}">{{ p.net_profit|money }}</td><td>{{ p.profit_pct }}%</td></tr>{% endfor %}
+    </table></div>
+    {% else %}<p class="text-muted mb-0">{{ _('no_data') }}</p>{% endif %}
+  </div></div>
+</div>
+{% endblock %}

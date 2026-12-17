@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+<div class="panel">
+  <h1 class="h4 mb-3">{{ _('register_title') }}</h1>
+  <form method="post" novalidate class="row g-3">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="col-md-6"><label class="form-label">{{ _('full_name') }} *</label><input class="form-control" name="full_name" value="{{ form.full_name or '' }}" required></div>
+    <div class="col-md-6"><label class="form-label">{{ _('email') }} *</label><input class="form-control" type="email" name="email" value="{{ form.email or '' }}" required></div>
+    <div class="col-md-6"><label class="form-label">{{ _('phone') }}</label><input class="form-control" name="phone" inputmode="numeric" maxlength="10" value="{{ form.phone or '' }}"></div>
+    <div class="col-md-6"><label class="form-label">{{ _('village') }}</label><input class="form-control" name="village" value="{{ form.village or '' }}"></div>
+    <div class="col-md-6"><label class="form-label">{{ _('district') }}</label><input class="form-control" name="district" value="{{ form.district or '' }}"></div>
+    <div class="col-md-6"><label class="form-label">{{ _('state') }}</label><input class="form-control" name="state" value="{{ form.state or '' }}"></div>
+    <div class="col-md-6"><label class="form-label">{{ _('password') }} *</label><input class="form-control" type="password" name="password" minlength="8" required><div class="form-text">{{ _('password_hint') }}</div></div>
+    <div class="col-md-6"><label class="form-label">{{ _('confirm_password') }} *</label><input class="form-control" type="password" name="confirm_password" required></div>
+    <div class="col-12"><button class="btn btn-accent">{{ _('create_account') }}</button>
+      <span class="small text-muted ms-2">{{ _('have_account') }} <a href="{{ url_for('login') }}">{{ _('nav_login') }}</a></span></div>
+  </form>
+</div></div></div>
+{% endblock %}

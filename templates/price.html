@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3"><i class="bi bi-graph-up-arrow text-success me-2"></i>{{ _('price_title') }}</h1>
+<div class="row g-4">
+  <div class="col-lg-4"><div class="panel">
+    <form method="post">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label">{{ _('crop') }}</label>
+        <select class="form-select" name="crop">{% for c in CROPS %}<option value="{{ c }}" {{ 'selected' if form.crop==c }}>{{ _('crop_'+c) }}</option>{% endfor %}</select></div>
+      <div class="mb-3"><label class="form-label">{{ _('market') }}</label>
+        <select class="form-select" name="market">{% for m in MARKETS %}<option value="{{ m }}" {{ 'selected' if form.market==m }}>{{ _('market_'+m) }}</option>{% endfor %}</select></div>
+      <div class="mb-3"><label class="form-label">{{ _('current_price_opt') }}</label>
+        <input class="form-control" name="current_price" inputmode="decimal" value="{{ form.current_price }}"></div>
+      <button class="btn btn-accent w-100">{{ _('predict_prices') }}</button>
+    </form>
+  </div></div>
+  <div class="col-lg-8">
+  {% if result %}
+  <div class="panel">
+    <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+      {% if result.is_sample %}<span class="badge badge-sample">{{ _('sample_badge') }}</span>{% endif %}
+      <span class="fw-semibold {{ 'up' if result.trend=='up' else 'down' if result.trend=='down' }}">
+        <i class="bi {{ 'bi-arrow-up-right' if result.trend=='up' else 'bi-arrow-down-right' if result.trend=='down' else 'bi-arrow-right' }}"></i>
+        {{ _('trend_'+('stable' if result.trend=='stable' else result.trend)) }} ({{ '%+.1f'|format(result.change_pct) }}%)</span>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-sm-6"><div class="text-muted small">{{ _('recommendation') }}</div><div class="fs-5">{{ _(result.recommendation) }}</div></div>
+      <div class="col-sm-3"><div class="text-muted small">{{ _('price_per_kg') }}</div><div class="fs-5">{{ result.reference_price }}</div></div>
+      <div class="col-sm-3"><div class="text-muted small">{{ _('model_error') }}</div><div class="fs-5">±₹{{ result.mae }}</div></div>
+    </div>
+    <canvas id="chart" height="120"></canvas>
+    <div class="table-responsive mt-3"><table class="table table-sm mb-2">
+      <thead><tr><th>{{ _('date') }}</th><th>{{ _('predicted_price') }}</th><th>{{ _('chart_range') }}</th></tr></thead>
+      {% for i in range(result.pred_dates|length) %}<tr><td>{{ result.pred_dates[i] }}</td><td>₹{{ result.pred_prices[i] }}</td><td>{{ result.lower[i] }} – {{ result.upper[i] }}</td></tr>{% endfor %}
+    </table></div>
+    {% if result.is_sample %}<div class="alert alert-warning small py-2">{{ _('sample_notice') }}</div>{% endif %}
+    <p class="small text-muted mb-0">{{ _('price_disclaimer') }}</p>
+  </div>
+  {% else %}<div class="panel text-muted">{{ _('m2_desc') }}</div>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% if result %}
+<script>
+chartDefaults();
+const d = {{ result.chart|tojson }};
+new Chart(document.getElementById('chart'), {type:'line', data:{labels:d.labels, datasets:[
+  {label:T.chart_history, data:d.history, borderColor:chartColors.green, tension:.3, pointRadius:0, borderWidth:2},
+  {label:T.chart_forecast, data:d.forecast, borderColor:chartColors.amber, borderDash:[6,4], tension:.3, borderWidth:2},
+  {label:T.chart_range, data:d.upper, borderColor:'transparent', backgroundColor:'rgba(245,158,11,.14)', fill:'+1', pointRadius:0},
+  {label:'_lo', data:d.lower, borderColor:'transparent', pointRadius:0}
+]}, options:{plugins:{legend:{labels:{filter:i=>i.text!=='_lo'}}}, scales:{x:{ticks:{maxTicksLimit:8}}, y:{title:{display:true,text:T.price_per_kg}}}, spanGaps:false}});
+</script>{% endif %}{% endblock %}

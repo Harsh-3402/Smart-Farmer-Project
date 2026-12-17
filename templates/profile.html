@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">{{ _('profile_title') }}</h1>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="panel">
+    <form method="post" class="row g-3">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="profile">
+      <div class="col-md-6"><label class="form-label">{{ _('full_name') }}</label><input class="form-control" name="full_name" value="{{ user.full_name }}" required></div>
+      <div class="col-md-6"><label class="form-label">{{ _('email') }}</label><input class="form-control" value="{{ user.email }}" disabled></div>
+      <div class="col-md-6"><label class="form-label">{{ _('phone') }}</label><input class="form-control" name="phone" maxlength="10" value="{{ user.phone or '' }}"></div>
+      <div class="col-md-6"><label class="form-label">{{ _('preferred_language') }}</label>
+        <select class="form-select" name="language"><option value="en" {{ 'selected' if user.language=='en' }}>English</option><option value="mr" {{ 'selected' if user.language=='mr' }}>मराठी</option></select></div>
+      <div class="col-md-4"><label class="form-label">{{ _('village') }}</label><input class="form-control" name="village" value="{{ user.village or '' }}"></div>
+      <div class="col-md-4"><label class="form-label">{{ _('district') }}</label><input class="form-control" name="district" value="{{ user.district or '' }}"></div>
+      <div class="col-md-4"><label class="form-label">{{ _('state') }}</label><input class="form-control" name="state" value="{{ user.state or '' }}"></div>
+      <div class="col-12"><button class="btn btn-accent">{{ _('update_profile') }}</button></div>
+    </form>
+  </div></div>
+  <div class="col-lg-5"><div class="panel">
+    <h2>{{ _('change_password') }}</h2>
+    <form method="post">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="password">
+      <div class="mb-3"><label class="form-label">{{ _('current_password') }}</label><input class="form-control" type="password" name="current_password" required></div>
+      <div class="mb-3"><label class="form-label">{{ _('new_password') }}</label><input class="form-control" type="password" name="new_password" minlength="8" required></div>
+      <button class="btn btn-accent">{{ _('change_password') }}</button>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

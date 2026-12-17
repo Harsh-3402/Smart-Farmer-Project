@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3"><i class="bi bi-upc-scan text-success me-2"></i>{{ _('disease_title') }}</h1>
+{% if not real_model %}<div class="alert alert-warning"><span class="badge badge-demo me-2">{{ _('demo_badge') }}</span>{{ _('demo_warning') }}</div>{% endif %}
+<div class="row g-4">
+  <div class="col-lg-5"><div class="panel">
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label">{{ _('crop_optional') }}</label>
+        <select class="form-select" name="crop"><option value="">—</option>{% for c in CROPS %}<option value="{{ c }}">{{ _('crop_'+c) }}</option>{% endfor %}</select></div>
+      <div class="mb-3"><label class="form-label">{{ _('upload_image') }}</label>
+        <input class="form-control" type="file" name="image" accept="image/png,image/jpeg,image/webp" data-preview="prev" required></div>
+      <img id="prev" class="preview-img d-none mb-3" alt="">
+      <button class="btn btn-accent w-100"><i class="bi bi-search me-1"></i>{{ _('analyze_image') }}</button>
+    </form>
+  </div></div>
+  <div class="col-lg-7">
+  {% if result %}
+  <div class="panel">
+    <div class="row g-3">
+      <div class="col-md-5"><img class="preview-img w-100" src="{{ url_for('uploads', name=result.image) }}" alt=""></div>
+      <div class="col-md-7">
+        <div class="text-muted small">{{ _('possible_disease') }}</div>
+        <h2 class="h4">{{ result.info.name }}
+          {% if result.is_demo %}<span class="badge badge-demo ms-1">{{ _('demo_badge') }}</span>{% endif %}</h2>
+        <div class="small text-muted">{{ _('confidence') }}: {{ result.confidence }}%</div>
+        <div class="progress mb-2"><div class="progress-bar" style="width:{{ result.confidence }}%"></div></div>
+        {% if result.is_uncertain %}<div class="alert alert-warning small py-2">{{ _('uncertain_warning') }}</div>{% endif %}
+      </div>
+    </div>
+    <hr>
+    <h3 class="h6">{{ _('symptoms') }}</h3><ul>{% for s in result.info.symptoms %}<li>{{ s }}</li>{% endfor %}</ul>
+    <h3 class="h6">{{ _('prevention') }}</h3><ul>{% for s in result.info.prevention %}<li>{{ s }}</li>{% endfor %}</ul>
+    <h3 class="h6">{{ _('treatment') }}</h3><ul>{% for s in result.info.treatment %}<li>{{ s }}</li>{% endfor %}</ul>
+    <div class="alert alert-secondary small mb-2"><i class="bi bi-shield-exclamation me-1"></i>{{ _('pesticide_safety') }}</div>
+    {% if result.top_named|length > 1 %}<h3 class="h6">{{ _('top_predictions') }}</h3>
+      <ul>{% for t in result.top_named[1:] %}<li>{{ t.name }} – {{ t.confidence }}%</li>{% endfor %}</ul>{% endif %}
+    <p class="small text-muted mb-0">{{ _('disease_disclaimer') }}</p>
+  </div>
+  {% else %}
+  <div class="panel"><h2>{{ _('recent_disease') }}</h2>
+    {% if recent %}<table class="table table-sm mb-0">{% for d in recent %}<tr><td>{{ d.created_at|dt }}</td><td>{{ names(d.predicted_label) }}</td><td>{{ d.confidence }}%</td></tr>{% endfor %}</table>
+    {% else %}<p class="text-muted mb-0">{{ _('no_data') }}</p>{% endif %}</div>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

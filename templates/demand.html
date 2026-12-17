@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3"><i class="bi bi-bar-chart-line text-success me-2"></i>{{ _('demand_title') }}</h1>
+<div class="row g-4">
+  <div class="col-lg-4"><div class="panel">
+    <form method="post">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label">{{ _('crop') }}</label>
+        <select class="form-select" name="crop">{% for c in CROPS %}<option value="{{ c }}" {{ 'selected' if form.crop==c }}>{{ _('crop_'+c) }}</option>{% endfor %}</select></div>
+      <div class="mb-3"><label class="form-label">{{ _('season') }}</label>
+        <select class="form-select" name="season">{% for s in SEASONS %}<option value="{{ s }}" {{ 'selected' if form.season==s }}>{{ _('season_'+s) }}</option>{% endfor %}</select></div>
+      <div class="mb-3"><label class="form-label">{{ _('location') }}</label>
+        <input class="form-control" name="location" maxlength="100" value="{{ form.location }}" required></div>
+      <div class="mb-3"><label class="form-label">{{ _('past_demand') }}</label>
+        <textarea class="form-control" name="history" rows="3" required placeholder="120, 135, 128, 150, 160">{{ form.history }}</textarea>
+        <div class="form-text">{{ _('past_demand_hint') }}</div></div>
+      <button class="btn btn-accent w-100">{{ _('predict_demand') }}</button>
+    </form>
+  </div></div>
+  <div class="col-lg-8">
+  {% if result %}
+  <div class="panel">
+    <div class="row g-3 mb-3">
+      <div class="col-sm-4"><div class="text-muted small">{{ _('demand_level') }}</div>
+        <div class="stat {{ 'up' if result.level=='high' else 'down' if result.level=='low' }}">{{ _('level_'+result.level) }}</div></div>
+      <div class="col-sm-4"><div class="text-muted small">{{ _('expected_demand') }}</div><div class="stat">{{ '%.0f'|format(result.predicted_total) }} <small class="fs-6">{{ _('kg') }}</small></div></div>
+      <div class="col-sm-4"><div class="text-muted small">{{ _('suggested_production') }}</div><div class="stat">{{ '%.0f'|format(result.suggested_production) }} <small class="fs-6">{{ _('kg') }}</small></div></div>
+    </div>
+    <canvas id="chart" height="120"></canvas>
+    <p class="small text-muted mt-3 mb-0">{{ _('demand_disclaimer') }}</p>
+  </div>
+  {% else %}<div class="panel text-muted">{{ _('m3_desc') }}</div>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% if result %}
+<script>
+chartDefaults();
+const h = {{ result.history|tojson }}, f = {{ result.forecast|tojson }};
+const labels = [...h.map((_, i) => T.period + ' ' + (i + 1)), ...f.map((_, i) => T.period + ' ' + (h.length + i + 1))];
+new Chart(document.getElementById('chart'), {type:'bar', data:{labels, datasets:[
+  {label:T.demand_chart_past, data:[...h, ...f.map(() => null)], backgroundColor:chartColors.green},
+  {label:T.demand_chart_future, data:[...h.map(() => null), ...f], backgroundColor:chartColors.amber}
+]}, options:{scales:{y:{title:{display:true, text:T.kg}}}}});
+</script>{% endif %}{% endblock %}
